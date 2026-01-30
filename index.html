@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <title>MyTetris</title>
@@ -19,318 +20,323 @@
         }
     </style>
 </head>
+
 <body>
 
-<canvas id="tetris" width="300" height="600"></canvas>
+    <canvas id="tetris" width="300" height="600"></canvas>
 
-<script>
-const canvas = document.getElementById('tetris');
-const ctx = canvas.getContext('2d');
+    <script>
+        const canvas = document.getElementById('tetris');
+        const ctx = canvas.getContext('2d');
 
-const COLS = 10;
-const ROWS = 20;
-const BLOCK = 30;
+        const COLS = 10;
+        const ROWS = 20;
+        const BLOCK = 30;
 
-const COLORS = [
-    null,
-    'cyan',
-    'yellow',
-    'purple',
-    'green',
-    'red',
-    'blue',
-    'orange',
-    'white',
-];
+        const COLORS = [
+            null,
+            'cyan',
+            'yellow',
+            'purple',
+            'green',
+            'red',
+            'blue',
+            'orange',
+            'white',
+        ];
 
-const SHAPES = [
-    [],
-    [[1,1,1,1]],
-    [[1,1],[1,1]],
-    [[0,1,0],[1,1,1]],
-    [[0,1,1],[1,1,0]],
-    [[1,1,0],[0,1,1]],
-    [[1,0,0],[1,1,1]],
-    [[0,0,1],[1,1,1]],
-];
+        const SHAPES = [
+            [],
+            [[1, 1, 1, 1]],
+            [[1, 1], [1, 1]],
+            [[0, 1, 0], [1, 1, 1]],
+            [[0, 1, 1], [1, 1, 0]],
+            [[1, 1, 0], [0, 1, 1]],
+            [[1, 0, 0], [1, 1, 1]],
+            [[0, 0, 1], [1, 1, 1]],
+        ];
 
-const particles = [];
+        const particles = [];
 
-function createMatrix(w, h) {
-    return Array.from({ length: h }, () => Array(w).fill(0));
-}
+        function createMatrix(w, h) {
+            return Array.from({ length: h }, () => Array(w).fill(0));
+        }
 
-const arena = createMatrix(COLS, ROWS);
+        const arena = createMatrix(COLS, ROWS);
 
-const player = {
-    pos: { x: 3, y: 0 },
-    matrix: null,
-    type: 0
-};
-function drawBlock(x, y, color) {
-    ctx.fillStyle = color;
-    ctx.fillRect(x * BLOCK, y * BLOCK, BLOCK, BLOCK);
-    ctx.strokeStyle = '#111';
-    ctx.strokeRect(x * BLOCK, y * BLOCK, BLOCK, BLOCK);
-}
+        const player = {
+            pos: { x: 3, y: 0 },
+            matrix: null,
+            type: 0
+        };
+        function drawBlock(x, y, color) {
+            ctx.fillStyle = color;
+            ctx.fillRect(x * BLOCK, y * BLOCK, BLOCK, BLOCK);
+            ctx.strokeStyle = '#111';
+            ctx.strokeRect(x * BLOCK, y * BLOCK, BLOCK, BLOCK);
+        }
 
-function drawMatrix(matrix, offset, type = null) {
-    matrix.forEach((row, y) => {
-        row.forEach((value, x) => {
-            if (value) {
-                const colorIndex = type ? type : value;
-                drawBlock(
-                    x + offset.x,
-                    y + offset.y,
-                    COLORS[colorIndex]
-                );
-            }
-        });
-    });
-}
-
-// ===== Particles =====
-
-function spawnLineParticles(rowIndex) {
-    for (let x = 0; x < COLS; x++) {
-        const value = arena[rowIndex][x];
-        if (value !== 0) {
-            particles.push({
-                x: x * BLOCK,
-                y: rowIndex * BLOCK,
-                vx: (Math.random() - 0.5) * 6,
-                vy: -Math.random() * 8,
-                life: 30,
-                color: COLORS[value]
+        function drawMatrix(matrix, offset, type = null) {
+            matrix.forEach((row, y) => {
+                row.forEach((value, x) => {
+                    if (value) {
+                        const colorIndex = type ? type : value;
+                        drawBlock(
+                            x + offset.x,
+                            y + offset.y,
+                            COLORS[colorIndex]
+                        );
+                    }
+                });
             });
         }
-    }
-}
 
-function updateParticles() {
-    for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i];
+        // ===== Particles =====
 
-        p.vy += 0.5;
-        p.x += p.vx;
-        p.y += p.vy;
-        p.life--;
-
-        ctx.fillStyle = p.color;
-        ctx.fillRect(p.x, p.y, BLOCK / 2, BLOCK / 2);
-
-        if (p.life <= 0) {
-            particles.splice(i, 1);
-        }
-    }
-}
-
-function draw() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    drawMatrix(arena, { x: 0, y: 0 });
-    drawMatrix(player.matrix, player.pos, player.type);
-    updateParticles();
-}
-function collide(arena, player) {
-    const m = player.matrix;
-    const o = player.pos;
-
-    for (let y = 0; y < m.length; y++) {
-        for (let x = 0; x < m[y].length; x++) {
-            if (m[y][x]) {
-                const ay = y + o.y;
-                const ax = x + o.x;
-
-                if (ay < 0 || ay >= ROWS || ax < 0 || ax >= COLS) {
-                    return true;
-                }
-
-                if (arena[ay][ax] !== 0) {
-                    return true;
+        function spawnLineParticles(rowIndex) {
+            for (let x = 0; x < COLS; x++) {
+                const value = arena[rowIndex][x];
+                if (value !== 0) {
+                    particles.push({
+                        x: x * BLOCK,
+                        y: rowIndex * BLOCK,
+                        vx: (Math.random() - 0.5) * 6,
+                        vy: -Math.random() * 8,
+                        life: 30,
+                        color: COLORS[value]
+                    });
                 }
             }
         }
-    }
-    return false;
-}
 
-// ===== Bag system =====
+        function updateParticles() {
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
 
-let bag = [];
+                p.vy += 0.5;
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life--;
 
-function getNextType() {
-    if (bag.length === 0) {
-        bag = [1, 2, 3, 4, 5, 6, 7]
-            .sort(() => Math.random() - 0.5);
-    }
-    return bag.pop();
-}
+                ctx.fillStyle = p.color;
+                ctx.fillRect(p.x, p.y, BLOCK / 2, BLOCK / 2);
 
-// ===== Merge =====
+                if (p.life <= 0) {
+                    particles.splice(i, 1);
+                }
+            }
+        }
 
-function merge(arena, player) {
-    player.matrix.forEach((row, y) => {
-        row.forEach((value, x) => {
-            if (value) {
-                arena[y + player.pos.y][x + player.pos.x] = player.type;
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawMatrix(arena, { x: 0, y: 0 });
+            drawMatrix(player.matrix, player.pos, player.type);
+            updateParticles();
+        }
+        function collide(arena, player) {
+            const m = player.matrix;
+            const o = player.pos;
+
+            for (let y = 0; y < m.length; y++) {
+                for (let x = 0; x < m[y].length; x++) {
+                    if (m[y][x]) {
+                        const ay = y + o.y;
+                        const ax = x + o.x;
+
+                        if (ay < 0 || ay >= ROWS || ax < 0 || ax >= COLS) {
+                            return true;
+                        }
+
+                        if (arena[ay][ax] !== 0) {
+                            return true;
+                        }
+                    }
+                }
+            }
+            return false;
+        }
+
+        // ===== Bag system =====
+
+        let bag = [];
+
+        function getNextType() {
+            if (bag.length === 0) {
+                bag = [1, 2, 3, 4, 5, 6, 7]
+                    .sort(() => Math.random() - 0.5);
+            }
+            return bag.pop();
+        }
+
+        // ===== Merge =====
+
+        function merge(arena, player) {
+            player.matrix.forEach((row, y) => {
+                row.forEach((value, x) => {
+                    if (value) {
+                        arena[y + player.pos.y][x + player.pos.x] = player.type;
+                    }
+                });
+            });
+        }
+        // ===== Line clear with animation =====
+
+        async function arenaSweep() {
+            outer: for (let y = arena.length - 1; y >= 0; y--) {
+                for (let x = 0; x < arena[y].length; x++) {
+                    if (arena[y][x] === 0) continue outer;
+                }
+
+                for (let i = 0; i < 3; i++) {
+                    spawnLineParticles(y);
+                    arena[y].fill(0);
+                    draw();
+                    await new Promise(r => setTimeout(r, 60));
+
+                    arena[y].fill(8); // flash
+                    draw();
+                    await new Promise(r => setTimeout(r, 60));
+                }
+
+                arena.splice(y, 1);
+                arena.unshift(Array(COLS).fill(0));
+                y++;
+            }
+        }
+        // ===== Realistic gravity (only detached blocks fall) =====
+
+        function applyGravity() {
+            const visited = Array.from({ length: ROWS }, () =>
+                Array(COLS).fill(false)
+            );
+
+            const stack = [];
+
+            // blocks connected to the ground are stable
+            for (let x = 0; x < COLS; x++) {
+                if (arena[ROWS - 1][x] !== 0) {
+                    stack.push({ x, y: ROWS - 1 });
+                    visited[ROWS - 1][x] = true;
+                }
+            }
+
+            const dirs = [
+                [1, 0], [-1, 0],
+                [0, 1], [0, -1],
+            ];
+
+            // flood fill to find all stable blocks
+            while (stack.length) {
+                const { x, y } = stack.pop();
+
+                for (const [dx, dy] of dirs) {
+                    const nx = x + dx;
+                    const ny = y + dy;
+
+                    if (
+                        nx >= 0 && nx < COLS &&
+                        ny >= 0 && ny < ROWS &&
+                        !visited[ny][nx] &&
+                        arena[ny][nx] !== 0
+                    ) {
+                        visited[ny][nx] = true;
+                        stack.push({ x: nx, y: ny });
+                    }
+                }
+            }
+
+            // let only detached blocks fall
+            let moved = true;
+
+            while (moved) {
+                moved = false;
+
+                for (let y = ROWS - 2; y >= 0; y--) {
+                    for (let x = 0; x < COLS; x++) {
+                        if (
+                            arena[y][x] !== 0 &&
+                            !visited[y][x] &&
+                            arena[y + 1][x] === 0
+                        ) {
+                            arena[y + 1][x] = arena[y][x];
+                            arena[y][x] = 0;
+                            moved = true;
+                        }
+                    }
+                }
+            }
+        }
+        // ===== Player control & game loop =====
+
+        function rotate(matrix) {
+            return matrix[0].map((_, i) => matrix.map(row => row[i]).reverse());
+        }
+
+        function playerReset() {
+            const type = getNextType();
+            player.matrix = SHAPES[type];
+            player.type = type;
+            player.pos.y = 0;
+            player.pos.x = 3;
+
+            if (collide(arena, player)) {
+                arena.forEach(row => row.fill(0));
+            }
+        }
+
+        async function playerDrop() {
+            player.pos.y++;
+
+            if (collide(arena, player)) {
+                player.pos.y--;
+                merge(arena, player);
+
+                await arenaSweep();
+                applyGravity();
+
+                playerReset();
+            }
+        }
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'ArrowLeft') {
+                player.pos.x--;
+                if (collide(arena, player)) player.pos.x++;
+            }
+
+            if (e.key === 'ArrowRight') {
+                player.pos.x++;
+                if (collide(arena, player)) player.pos.x--;
+            }
+
+            if (e.key === 'ArrowDown') {
+                playerDrop();
+            }
+
+            if (e.key === 'ArrowUp') {
+                const rotated = rotate(player.matrix);
+                const prev = player.matrix;
+                player.matrix = rotated;
+                if (collide(arena, player)) player.matrix = prev;
             }
         });
-    });
-}
-// ===== Line clear with animation =====
 
-async function arenaSweep() {
-    outer: for (let y = arena.length - 1; y >= 0; y--) {
-        for (let x = 0; x < arena[y].length; x++) {
-            if (arena[y][x] === 0) continue outer;
-        }
+        let lastTime = 0;
 
-        for (let i = 0; i < 3; i++) {
-            spawnLineParticles(y);
-            arena[y].fill(0);
-            draw();
-            await new Promise(r => setTimeout(r, 60));
-
-            arena[y].fill(8); // flash
-            draw();
-            await new Promise(r => setTimeout(r, 60));
-        }
-
-        arena.splice(y, 1);
-        arena.unshift(Array(COLS).fill(0));
-        y++;
-    }
-}
-// ===== Realistic gravity (only detached blocks fall) =====
-
-function applyGravity() {
-    const visited = Array.from({ length: ROWS }, () =>
-        Array(COLS).fill(false)
-    );
-
-    const stack = [];
-
-    // blocks connected to the ground are stable
-    for (let x = 0; x < COLS; x++) {
-        if (arena[ROWS - 1][x] !== 0) {
-            stack.push({ x, y: ROWS - 1 });
-            visited[ROWS - 1][x] = true;
-        }
-    }
-
-    const dirs = [
-        [1, 0], [-1, 0],
-        [0, 1], [0, -1],
-    ];
-
-    // flood fill to find all stable blocks
-    while (stack.length) {
-        const { x, y } = stack.pop();
-
-        for (const [dx, dy] of dirs) {
-            const nx = x + dx;
-            const ny = y + dy;
-
-            if (
-                nx >= 0 && nx < COLS &&
-                ny >= 0 && ny < ROWS &&
-                !visited[ny][nx] &&
-                arena[ny][nx] !== 0
-            ) {
-                visited[ny][nx] = true;
-                stack.push({ x: nx, y: ny });
+        function update(time = 0) {
+            if (time - lastTime > 500) {
+                playerDrop();
+                lastTime = time;
             }
+
+            draw();
+            requestAnimationFrame(update);
         }
-    }
 
-    // let only detached blocks fall
-    let moved = true;
-
-    while (moved) {
-        moved = false;
-
-        for (let y = ROWS - 2; y >= 0; y--) {
-            for (let x = 0; x < COLS; x++) {
-                if (
-                    arena[y][x] !== 0 &&
-                    !visited[y][x] &&
-                    arena[y + 1][x] === 0
-                ) {
-                    arena[y + 1][x] = arena[y][x];
-                    arena[y][x] = 0;
-                    moved = true;
-                }
-            }
-        }
-    }
-}
-// ===== Player control & game loop =====
-
-function rotate(matrix) {
-    return matrix[0].map((_, i) => matrix.map(row => row[i]).reverse());
-}
-
-function playerReset() {
-    const type = getNextType();
-    player.matrix = SHAPES[type];
-    player.type = type;
-    player.pos.y = 0;
-    player.pos.x = 3;
-
-    if (collide(arena, player)) {
-        arena.forEach(row => row.fill(0));
-    }
-}
-
-async function playerDrop() {
-    player.pos.y++;
-
-    if (collide(arena, player)) {
-        player.pos.y--;
-        merge(arena, player);
-
-        await arenaSweep();
-        applyGravity();
-
+        // ===== Start game =====
         playerReset();
-    }
-}
+        update();
+    </script>
+</body>
 
-document.addEventListener('keydown', e => {
-    if (e.key === 'ArrowLeft') {
-        player.pos.x--;
-        if (collide(arena, player)) player.pos.x++;
-    }
-
-    if (e.key === 'ArrowRight') {
-        player.pos.x++;
-        if (collide(arena, player)) player.pos.x--;
-    }
-
-    if (e.key === 'ArrowDown') {
-        playerDrop();
-    }
-
-    if (e.key === 'ArrowUp') {
-        const rotated = rotate(player.matrix);
-        const prev = player.matrix;
-        player.matrix = rotated;
-        if (collide(arena, player)) player.matrix = prev;
-    }
-});
-
-let lastTime = 0;
-
-function update(time = 0) {
-    if (time - lastTime > 500) {
-        playerDrop();
-        lastTime = time;
-    }
-
-    draw();
-    requestAnimationFrame(update);
-}
-
-// ===== Start game =====
-playerReset();
-update();
+</html>
