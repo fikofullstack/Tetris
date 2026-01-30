@@ -67,3 +67,113 @@ const player = {
     matrix: null,
     type: 0
 };
+function drawBlock(x, y, color) {
+    ctx.fillStyle = color;
+    ctx.fillRect(x * BLOCK, y * BLOCK, BLOCK, BLOCK);
+    ctx.strokeStyle = '#111';
+    ctx.strokeRect(x * BLOCK, y * BLOCK, BLOCK, BLOCK);
+}
+
+function drawMatrix(matrix, offset, type = null) {
+    matrix.forEach((row, y) => {
+        row.forEach((value, x) => {
+            if (value) {
+                const colorIndex = type ? type : value;
+                drawBlock(
+                    x + offset.x,
+                    y + offset.y,
+                    COLORS[colorIndex]
+                );
+            }
+        });
+    });
+}
+
+// ===== Particles =====
+
+function spawnLineParticles(rowIndex) {
+    for (let x = 0; x < COLS; x++) {
+        const value = arena[rowIndex][x];
+        if (value !== 0) {
+            particles.push({
+                x: x * BLOCK,
+                y: rowIndex * BLOCK,
+                vx: (Math.random() - 0.5) * 6,
+                vy: -Math.random() * 8,
+                life: 30,
+                color: COLORS[value]
+            });
+        }
+    }
+}
+
+function updateParticles() {
+    for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+
+        p.vy += 0.5;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life--;
+
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x, p.y, BLOCK / 2, BLOCK / 2);
+
+        if (p.life <= 0) {
+            particles.splice(i, 1);
+        }
+    }
+}
+
+function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    drawMatrix(arena, { x: 0, y: 0 });
+    drawMatrix(player.matrix, player.pos, player.type);
+    updateParticles();
+}
+function collide(arena, player) {
+    const m = player.matrix;
+    const o = player.pos;
+
+    for (let y = 0; y < m.length; y++) {
+        for (let x = 0; x < m[y].length; x++) {
+            if (m[y][x]) {
+                const ay = y + o.y;
+                const ax = x + o.x;
+
+                if (ay < 0 || ay >= ROWS || ax < 0 || ax >= COLS) {
+                    return true;
+                }
+
+                if (arena[ay][ax] !== 0) {
+                    return true;
+                }
+            }
+        }
+    }
+    return false;
+}
+
+// ===== Bag system =====
+
+let bag = [];
+
+function getNextType() {
+    if (bag.length === 0) {
+        bag = [1, 2, 3, 4, 5, 6, 7]
+            .sort(() => Math.random() - 0.5);
+    }
+    return bag.pop();
+}
+
+// ===== Merge =====
+
+function merge(arena, player) {
+    player.matrix.forEach((row, y) => {
+        row.forEach((value, x) => {
+            if (value) {
+                arena[y + player.pos.y][x + player.pos.x] = player.type;
+            }
+        });
+    });
+}
