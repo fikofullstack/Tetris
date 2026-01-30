@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>MyTetris</title>
+    <style>
+        body {
+            margin: 0;
+            background: rgb(0, 0, 0);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        canvas {
+            background: rgb(255, 255, 255);
+            border: 4px solid #555;
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="tetris" width="300" height="600"></canvas>
+
+<script>
+const canvas = document.getElementById('tetris');
+const ctx = canvas.getContext('2d');
+
+const COLS = 10;
+const ROWS = 20;
+const BLOCK = 30;
+
+const COLORS = [
+    null,
+    'cyan',
+    'yellow',
+    'purple',
+    'green',
+    'red',
+    'blue',
+    'orange',
+    'white',
+];
+
+const SHAPES = [
+    [],
+    [[1,1,1,1]],
+    [[1,1],[1,1]],
+    [[0,1,0],[1,1,1]],
+    [[0,1,1],[1,1,0]],
+    [[1,1,0],[0,1,1]],
+    [[1,0,0],[1,1,1]],
+    [[0,0,1],[1,1,1]],
+];
+
+const particles = [];
+
+function createMatrix(w, h) {
+    return Array.from({ length: h }, () => Array(w).fill(0));
+}
+
+const arena = createMatrix(COLS, ROWS);
+
+const player = {
+    pos: { x: 3, y: 0 },
+    matrix: null,
+    type: 0
+};
