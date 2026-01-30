@@ -264,3 +264,73 @@ function applyGravity() {
         }
     }
 }
+// ===== Player control & game loop =====
+
+function rotate(matrix) {
+    return matrix[0].map((_, i) => matrix.map(row => row[i]).reverse());
+}
+
+function playerReset() {
+    const type = getNextType();
+    player.matrix = SHAPES[type];
+    player.type = type;
+    player.pos.y = 0;
+    player.pos.x = 3;
+
+    if (collide(arena, player)) {
+        arena.forEach(row => row.fill(0));
+    }
+}
+
+async function playerDrop() {
+    player.pos.y++;
+
+    if (collide(arena, player)) {
+        player.pos.y--;
+        merge(arena, player);
+
+        await arenaSweep();
+        applyGravity();
+
+        playerReset();
+    }
+}
+
+document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft') {
+        player.pos.x--;
+        if (collide(arena, player)) player.pos.x++;
+    }
+
+    if (e.key === 'ArrowRight') {
+        player.pos.x++;
+        if (collide(arena, player)) player.pos.x--;
+    }
+
+    if (e.key === 'ArrowDown') {
+        playerDrop();
+    }
+
+    if (e.key === 'ArrowUp') {
+        const rotated = rotate(player.matrix);
+        const prev = player.matrix;
+        player.matrix = rotated;
+        if (collide(arena, player)) player.matrix = prev;
+    }
+});
+
+let lastTime = 0;
+
+function update(time = 0) {
+    if (time - lastTime > 500) {
+        playerDrop();
+        lastTime = time;
+    }
+
+    draw();
+    requestAnimationFrame(update);
+}
+
+// ===== Start game =====
+playerReset();
+update();
