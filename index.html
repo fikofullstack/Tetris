@@ -201,3 +201,66 @@ async function arenaSweep() {
         y++;
     }
 }
+// ===== Realistic gravity (only detached blocks fall) =====
+
+function applyGravity() {
+    const visited = Array.from({ length: ROWS }, () =>
+        Array(COLS).fill(false)
+    );
+
+    const stack = [];
+
+    // blocks connected to the ground are stable
+    for (let x = 0; x < COLS; x++) {
+        if (arena[ROWS - 1][x] !== 0) {
+            stack.push({ x, y: ROWS - 1 });
+            visited[ROWS - 1][x] = true;
+        }
+    }
+
+    const dirs = [
+        [1, 0], [-1, 0],
+        [0, 1], [0, -1],
+    ];
+
+    // flood fill to find all stable blocks
+    while (stack.length) {
+        const { x, y } = stack.pop();
+
+        for (const [dx, dy] of dirs) {
+            const nx = x + dx;
+            const ny = y + dy;
+
+            if (
+                nx >= 0 && nx < COLS &&
+                ny >= 0 && ny < ROWS &&
+                !visited[ny][nx] &&
+                arena[ny][nx] !== 0
+            ) {
+                visited[ny][nx] = true;
+                stack.push({ x: nx, y: ny });
+            }
+        }
+    }
+
+    // let only detached blocks fall
+    let moved = true;
+
+    while (moved) {
+        moved = false;
+
+        for (let y = ROWS - 2; y >= 0; y--) {
+            for (let x = 0; x < COLS; x++) {
+                if (
+                    arena[y][x] !== 0 &&
+                    !visited[y][x] &&
+                    arena[y + 1][x] === 0
+                ) {
+                    arena[y + 1][x] = arena[y][x];
+                    arena[y][x] = 0;
+                    moved = true;
+                }
+            }
+        }
+    }
+}
